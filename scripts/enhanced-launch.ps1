@@ -65,17 +65,39 @@ $listener.Start()
 $port = $listener.LocalEndpoint.Port
 $listener.Stop()
 
+$nodeExe = (Get-Command node.exe -CommandType Application -ErrorAction Stop).Source
+$hostScript = Join-Path $installRoot 'scripts\enhanced-host.mjs'
+if (-not (Test-Path -LiteralPath $hostScript)) { throw 'Enhanced host is missing. Reinstall the enhancement layer.' }
+$outputLog = Join-Path $installRoot 'enhanced-host.log'
+$errorLog = Join-Path $installRoot 'enhanced-host-error.log'
+foreach ($logPath in @($outputLog, $errorLog)) {
+  if ((Test-Path -LiteralPath $logPath) -and ((Get-Item -LiteralPath $logPath -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+    throw "Refusing a reparse-point log file: $logPath"
+  }
+}
+
 $codex = Start-Process -FilePath $codexExe -ArgumentList @(
   "--remote-debugging-address=127.0.0.1",
   "--remote-debugging-port=$port",
   '--remote-allow-origins=http://127.0.0.1'
 ) -PassThru
 
-try {
-  & node (Join-Path $installRoot 'scripts\enhanced-host.mjs') "--port=$port" "--pid=$($codex.Id)" "--install-dir=$installRoot"
-  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-} finally {
-  if (-not $codex.HasExited) {
-    Write-Host 'Endfield host stopped; ChatGPT remains open without the enhancement layer.'
+# Start-Process on Windows creates an independent process. Do not use -Wait or
+# -NoNewWindow: closing the invoking console must not terminate the host.
+$enhancementHost = Start-Process -FilePath $nodeExe -ArgumentList @(
+  "`"$hostScript`"", "--port=$port", "--pid=$($codex.Id)", "`"--install-dir=$installRoot`""
+) -WindowStyle Hidden -WorkingDirectory $installRoot -RedirectStandardOutput $outputLog -RedirectStandardError $errorLog -PassThru
+
+$deadline = [DateTime]::UtcNow.AddSeconds(25)
+while ([DateTime]::UtcNow -lt $deadline) {
+  $enhancementHost.Refresh()
+  if ($enhancementHost.HasExited) {
+    throw "Endfield background host exited before it was ready. See $errorLog"
   }
+  if ((Test-Path -LiteralPath $outputLog) -and (Select-String -LiteralPath $outputLog -Pattern 'ChatGPT Endfield enhancement attached to' -Quiet)) {
+    Write-Host 'ChatGPT Endfield is running in the background. You can close this terminal.'
+    exit 0
+  }
+  Start-Sleep -Milliseconds 200
 }
+throw "Endfield could not confirm injection. See $errorLog. ChatGPT has been left open."

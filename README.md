@@ -36,6 +36,8 @@ npm run enhanced:install
 npm run enhanced:launch
 ```
 
+启动器确认注入成功后会返回，增强宿主独立隐藏在后台运行。此后可以关闭启动用的 CMD／PowerShell 窗口；完全退出 ChatGPT 时，增强宿主会自动结束。启动故障日志位于 `%LOCALAPPDATA%\codex-theme-endfield\enhanced-host-error.log`（每次启动覆盖）。
+
 启动器每次自动解析最新的 `OpenAI.Codex` MSIX 路径。已运行的 ChatGPT 不会被自动结束；从桌面快捷方式启动时会弹窗说明如何完全退出，不再出现 PowerShell 窗口一闪而过却没有反馈的情况。运行期间会有一个只绑定 `127.0.0.1` 的本地调试端口，增强宿主不会把对话正文、Cookie、localStorage 或鉴权数据写入日志或配置。
 
 设置通过 `Ctrl+Shift+E` 打开；取消右侧常驻 EF 标签。配置保存在 `%LOCALAPPDATA%\codex-theme-endfield\config.json`。

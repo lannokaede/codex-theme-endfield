@@ -40,6 +40,9 @@ const runtimeSource = `globalThis.__codexEndfieldInitialConfig=${JSON.stringify(
 const sessions = new Map();
 let lastError = '';
 let stopped = false;
+let attached = false;
+let synchronizing = false;
+const startupDeadline = Date.now() + 20000;
 
 async function saveConfig(payload) {
   if (typeof payload !== 'string' || payload.length > 64 * 1024) return;
@@ -52,6 +55,12 @@ async function saveConfig(payload) {
 
 async function synchronizeTargets() {
   if (stopped || !parentIsAlive(parentPid)) {
+    stop();
+    return;
+  }
+  if (!attached && Date.now() > startupDeadline) {
+    console.error('Endfield could not attach within 20 seconds. Restart ChatGPT with the Endfield shortcut.');
+    process.exitCode = 1;
     stop();
     return;
   }
@@ -84,7 +93,9 @@ async function synchronizeTargets() {
     try {
       await session.connect();
       await session.inject(runtimeSource);
+      if (stopped) { session.close(); return; }
       sessions.set(target.id, session);
+      attached = true;
       console.log(`ChatGPT Endfield enhancement attached to ${target.id}`);
     } catch (error) {
       session.close();
@@ -93,9 +104,14 @@ async function synchronizeTargets() {
   }
 }
 
-let timer = setInterval(() => {
-  synchronizeTargets().catch((error) => console.warn(`Endfield host error: ${error.message}`));
-}, 1000);
+async function synchronize() {
+  if (synchronizing) return;
+  synchronizing = true;
+  try { await synchronizeTargets(); }
+  catch (error) { console.warn(`Endfield host error: ${error.message}`); }
+  finally { synchronizing = false; }
+}
+let timer = setInterval(synchronize, 1000);
 
 function stop() {
   if (stopped) return;
@@ -107,7 +123,7 @@ function stop() {
 
 process.once('SIGINT', stop);
 process.once('SIGTERM', stop);
-await synchronizeTargets();
+await synchronize();
 
 if (!parentPid) {
   await new Promise(() => {});
