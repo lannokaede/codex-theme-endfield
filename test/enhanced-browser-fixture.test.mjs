@@ -83,6 +83,43 @@ test('runtime renders its interactive surfaces and responds to turn completion e
     const plate = await session.send('Runtime.evaluate', { expression: 'document.querySelector("#codex-endfield-task-plate")?.textContent ?? null', returnByValue: true });
     assert.equal(plate.result.value, '任务完成');
 
+    // Reproduce 26.915: the home surface is Body, while conversation uses Root.
+    await session.send('Runtime.evaluate', { expression: `(() => {
+      const fixture = document.createElement('section');
+      fixture.innerHTML = '<style>.fixture-body { border-radius: 28px; background: white; box-shadow: 0 4px 12px #888; } .fixture-chip { border-radius: 12px; }</style>' +
+        '<form id="composer-form"><div id="home-composer" class="_ComposerLayoutRoot_fixture" data-composer-radius-variant="large" data-composer-utility-bar-variant="home"><div>Project / main</div><div id="home-body" class="_ComposerLayoutBody_fixture fixture-body"><div contenteditable="true" role="textbox">Input</div><span class="fixture-chip">Attachment</span></div></div></form>' +
+        '<div id="thread-composer" class="_ComposerLayoutRoot_fixture fixture-body" data-composer-radius-variant="default"><div contenteditable="true" role="textbox">Input</div></div>';
+      document.querySelector('main').append(fixture);
+    })()` });
+    for (const corner of ['square', 'rounded']) {
+      for (const width of [520, 1280]) {
+        await session.send('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: false });
+        const geometry = await session.send('Runtime.evaluate', { expression: `(() => {
+          globalThis.__codexEndfieldRuntime.refresh(${JSON.stringify({ ...config, corner, loader: { mode: 'off' } })});
+          const css = id => getComputedStyle(document.getElementById(id));
+          return {
+            homeRadius: css('home-body').borderTopLeftRadius,
+            threadRadius: css('thread-composer').borderTopLeftRadius,
+            homeBorder: css('home-body').borderTopWidth,
+            wrapperBorder: css('home-composer').borderTopWidth,
+            formBorder: css('composer-form').borderTopWidth,
+            background: css('home-body').backgroundColor,
+            shadow: css('home-body').boxShadow,
+            overflow: css('home-body').overflow,
+            chipRadius: getComputedStyle(document.querySelector('.fixture-chip')).borderTopLeftRadius,
+            pageOverflow: document.documentElement.scrollWidth > innerWidth
+          };
+        })()`, returnByValue: true });
+        assert.deepEqual(geometry.result.value, {
+          homeRadius: corner === 'square' ? '0px' : '8px',
+          threadRadius: corner === 'square' ? '0px' : '8px',
+          homeBorder: '2px', wrapperBorder: '0px', formBorder: '0px',
+          background: 'rgb(242, 242, 236)', shadow: 'none', overflow: 'visible',
+          chipRadius: '12px', pageOverflow: false,
+        });
+      }
+    }
+
     const bounds = await session.send('Runtime.evaluate', { expression: `({
       contained: document.querySelector('main').contains(document.querySelector('#codex-endfield-watermark')),
       tabHidden: getComputedStyle(document.querySelector('#codex-endfield-settings').shadowRoot.querySelector('#tab')).display === 'none',

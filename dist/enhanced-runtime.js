@@ -167,9 +167,22 @@
       #codex-endfield-watermark .ef-corner { position: absolute; inset: 24px; border: 1px solid currentColor; opacity: .08; clip-path: polygon(0 0,20px 0,20px 1px,1px 1px,1px 20px,0 20px,0 0,100% 100%,calc(100% - 20px) 100%,calc(100% - 20px) calc(100% - 1px),calc(100% - 1px) calc(100% - 1px),calc(100% - 1px) calc(100% - 20px),100% calc(100% - 20px),100% 100%); }
       html[data-codex-endfield-corner="square"] :is(button,textarea,input:not([type=checkbox]):not([type=radio]),[role=menu],[role=dialog],pre,form) { border-radius: 0 !important; }
       html[data-codex-endfield] :is(textarea,[contenteditable=true]) { caret-color: var(--color-text-foreground); }
-      html[data-codex-endfield] form:has(textarea), html[data-codex-endfield] form:has([contenteditable=true]) { background: var(--color-background-surface) !important; border: 1px solid var(--color-border) !important; border-top: 2px solid var(--color-text-foreground) !important; box-shadow: none !important; }
-      html[data-codex-endfield] [class*="_ComposerLayoutRoot_"]:has([contenteditable=true][role=textbox]) { background: var(--color-background-surface) !important; border: 1px solid var(--color-border) !important; border-top: 2px solid var(--color-text-foreground) !important; box-shadow: none !important; }
-      html[data-codex-endfield-corner="square"] [class*="_ComposerLayoutRoot_"]:has([contenteditable=true][role=textbox]) { border-radius: 0 !important; }
+      /* New home composers paint the surface on Body, not Root. Keep one border
+         around that surface, leaving the utility bar and popovers unclipped. */
+      html[data-codex-endfield] { --endfield-composer-radius: 0px; }
+      html[data-codex-endfield-corner="rounded"] { --endfield-composer-radius: 8px; }
+      html[data-codex-endfield] :is([data-composer-radius-variant],[class*="_ComposerLayoutRoot_"]):has([contenteditable=true][role=textbox]) {
+        --composer-border-radius: var(--endfield-composer-radius) !important;
+        --composer-body-border-radius: var(--endfield-composer-radius) !important;
+        --composer-layout-surface-background: var(--color-background-surface) !important;
+        --composer-layout-surface-shadow: none !important;
+      }
+      html[data-codex-endfield] :is(
+        form:has(textarea):not(:has([data-composer-radius-variant],[class*="_ComposerLayoutRoot_"])),
+        form:has([contenteditable=true]):not(:has([data-composer-radius-variant],[class*="_ComposerLayoutRoot_"])),
+        :is([data-composer-radius-variant],[class*="_ComposerLayoutRoot_"]):not([data-composer-utility-bar-variant="home"]):has([contenteditable=true][role=textbox]),
+        [data-composer-utility-bar-variant="home"] [class*="_ComposerLayoutBody_"]:has([contenteditable=true][role=textbox])
+      ) { background: var(--color-background-surface) !important; border: 1px solid var(--color-border) !important; border-top: 2px solid var(--color-text-foreground) !important; border-radius: var(--endfield-composer-radius) !important; box-shadow: none !important; }
       html[data-codex-endfield] aside { background: var(--color-background-primary); border-right: 1px solid var(--color-border-subtle); }
       html[data-codex-endfield] [aria-current=page], html[data-codex-endfield] [aria-selected=true] { box-shadow: inset 3px 0 var(--codex-base-accent); background: var(--color-background-secondary-soft); }
       html[data-codex-endfield] button[type=submit] { background: var(--codex-base-accent) !important; color: #101110 !important; }
