@@ -20,6 +20,7 @@ if (Test-Path -LiteralPath $installRoot) {
 }
 
 $required = @(
+  'assets\endfield-industries.ico',
   'dist\enhanced-runtime.js',
   'scripts\enhanced-host.mjs',
   'scripts\enhanced-launch.ps1',
@@ -90,6 +91,7 @@ function Write-OwnedShortcut($shortcutPath) {
   $shortcut.Arguments = "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$launchPath`" -Shortcut"
   $shortcut.WorkingDirectory = $installRoot
   $shortcut.Description = 'Launch ChatGPT with the Endfield interactive enhancement layer'
+  $shortcut.IconLocation = (Join-Path $installRoot 'endfield-industries.ico') + ',0'
   $shortcut.Save()
 }
 
