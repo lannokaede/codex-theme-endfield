@@ -16,7 +16,7 @@ test('published surface contains only the enhanced mode', async () => {
   assert.match(build, /dist.*enhanced-runtime\.js/);
   assert.doesNotMatch(build, /themes\/source|serializeTheme|validateThemeDefinition/);
   assert.doesNotMatch(readme, /官方主题模式|codex-theme-v1:|Valley Yellow · Light|Wuling Cyan · Dark/);
-  assert.match(readme, /当前可用方式只有增强层/);
+  assert.match(readme, /当前公开可用的是\*\*增强层\*\*/);
   assert.match(readme, /直接注入.*开发中/);
   assert.doesNotMatch(readme, /可以选择直接修改当前 MSIX/);
   assert.equal(await exists('dist/enhanced-runtime.js'), true);

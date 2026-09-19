@@ -1,26 +1,46 @@
-# ChatGPT · Endfield Interactive Enhancement
+# ChatGPT · Endfield Enhancement
 
-把《明日方舟：终末地》同人主题的纸墨工业视觉语言移植到 ChatGPT 客户端，加入动态等高线、工业交互、水印、启动动画和任务状态大字。
+<div align="center">
 
-> 🚧 持续更新中：当前可用方式只有增强层。直接注入/持久化方案仍在开发和兼容性验证中，暂不作为安装方式发布。
+![ChatGPT Endfield enhancement layer](docs/assets/enhanced-layer-demo.svg)
 
-> 非官方同人项目。本项目与 OpenAI、Hypergryph、GRYPHLINE 没有隶属、赞助或授权关系，水印使用 ENDFIELD INDUSTRIES 标志，素材来源及权利说明见 [NOTICE.md](NOTICE.md)。
+**把纸墨工业感带进 ChatGPT Windows 客户端。**
 
-## 功能
+动态等高线 · 工业交互 · ENDFIELD 水印 · 启动动效 · 任务状态提示
 
-- Marching Squares 等高线 Canvas：24 FPS、低速、滚动/隐藏页面暂停；
-- 方角/圆角、hover/active/focus、选择色、光标、滚动条和菜单反馈；
-- 会话区域内的工程图形水印：几何徽记、定位十字、刻度与小号 ENDFIELD 标识；
-- 首次启动工业加载板，可切换为关闭或每次启动；
-- 任务状态大字：`任务完成`、`任务失败`、`任务中止`；
-- Shadow DOM 设置面板，可切换 Valley Yellow/Wuling Cyan、动效和任务提示；
-- `prefers-reduced-motion` 支持，减少动态效果时停止循环动画但保留静态提示。
+[![Windows](https://img.shields.io/badge/platform-Windows%20only-171916?style=flat-square&logo=windows&logoColor=fff500)](https://github.com/lannokaede/codex-theme-endfield)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D20-14d0d0?style=flat-square&logo=node.js&logoColor=101110)](https://nodejs.org/)
+[![Status](https://img.shields.io/badge/status-enhancement%20layer%20only-fff500?style=flat-square&labelColor=171916&color=fff500)](https://github.com/lannokaede/codex-theme-endfield)
+[![License](https://img.shields.io/badge/license-MIT-101110?style=flat-square)](LICENSE)
 
-## 安装（增强层）
+<sub>非官方同人项目 · 不修改 ChatGPT 安装包 · 不读取对话正文与鉴权数据</sub>
 
-当前发布版本只有增强层安装方式。它通过启动器向 ChatGPT Electron 渲染进程注入运行时，不改写客户端安装文件。
+</div>
 
-要求 Windows、Node.js 20+ 和当前用户已安装 ChatGPT 桌面客户端：
+> [!IMPORTANT]
+> 当前公开可用的是**增强层**。直接注入/持久化方案仍在开发中，包括修改 `app.asar`、替换 preload 或注册 MSIX 修改包，暂不作为安装方式发布。
+
+## 这是什么
+
+这是一个面向 Windows 的 ChatGPT 客户端视觉增强层。它借鉴 [ymh0000123/dsh-theme-endfield](https://github.com/ymh0000123/dsh-theme-endfield) 的纸墨、信号色和工业制图语言，在不改写官方安装目录的前提下，通过本地 loopback CDP 启动宿主把样式与交互注入到当前客户端。
+
+它更像是一套“运行时外壳”，不是重新打包的 ChatGPT，也不是官方插件。ChatGPT 更新后，内部 DOM 或调试能力可能变化；启动器会做兼容探针，无法确认时自动停止增强并保留原客户端可用。
+
+## 安装后的界面
+
+上图是增强层运行时的静态演示：左侧是工作区导航，中间是聊天内容，背景保留低对比度等高线与几何徽记，输入框和状态提示使用信号黄/武陵青作为操作反馈。
+
+真实可交互预览：打开 [`preview/enhanced.html`](preview/enhanced.html)，可切换明暗、打开设置面板并模拟任务完成提示。
+
+## 快速开始
+
+### 需要
+
+- Windows 10/11
+- Node.js 20 或更高版本
+- 当前用户已安装 ChatGPT 桌面客户端
+
+### 安装增强层
 
 ```powershell
 npm install
@@ -28,39 +48,84 @@ npm run enhanced:doctor
 npm run enhanced:install
 ```
 
-安装器只写入 `%LOCALAPPDATA%\codex-theme-endfield`，并创建开始菜单快捷方式 **ChatGPT Endfield**。它会保留已有配置；如果发现由本项目创建的旧 **Codex Endfield** 快捷方式，会安全迁移到新名称。
+安装器只写入 `%LOCALAPPDATA%\codex-theme-endfield`，并创建 **ChatGPT Endfield** 快捷方式。已有配置会保留；由本项目创建的旧 **Codex Endfield** 快捷方式会在目标确认无误后安全迁移。
 
-首次启动前请从系统托盘完全退出 ChatGPT，并确认任务管理器中没有 `ChatGPT.exe` 进程，然后使用快捷方式或：
+首次使用前，请从系统托盘完全退出 ChatGPT，再从快捷方式启动。也可以直接使用命令行启动：
 
 ```powershell
 npm run enhanced:launch
 ```
 
-启动器确认注入成功后会返回，增强宿主独立隐藏在后台运行。此后可以关闭启动用的 CMD／PowerShell 窗口；完全退出 ChatGPT 时，增强宿主会自动结束。启动故障日志位于 `%LOCALAPPDATA%\codex-theme-endfield\enhanced-host-error.log`（每次启动覆盖）。
+启动器确认注入后，增强宿主会隐藏运行；可以关闭启动时的 PowerShell 窗口。ChatGPT 完全退出后，增强宿主也会自动结束。日志位于 `%LOCALAPPDATA%\codex-theme-endfield\enhanced-host-error.log`。
 
-启动器每次自动解析最新的 `OpenAI.Codex` MSIX 路径。已运行的 ChatGPT 不会被自动结束；从桌面快捷方式启动时会弹窗说明如何完全退出，不再出现 PowerShell 窗口一闪而过却没有反馈的情况。运行期间会有一个只绑定 `127.0.0.1` 的本地调试端口，增强宿主不会把对话正文、Cookie、localStorage 或鉴权数据写入日志或配置。
+## 视觉与交互
 
-设置通过 `Ctrl+Shift+E` 打开；取消右侧常驻 EF 标签。配置保存在 `%LOCALAPPDATA%\codex-theme-endfield\config.json`。
+| 模块 | 体验 |
+| --- | --- |
+| 动态等高线 | Marching Squares Canvas，24 FPS，滚动或页面隐藏时暂停 |
+| 工业背景 | 低对比度 ENDFIELD 几何徽记、定位十字、刻度线与纸张网格 |
+| 控件反馈 | hover / active / focus、选择色、光标、滚动条和菜单开合反馈 |
+| 启动板 | 黑色工业加载板、进度轨与擦除退场 |
+| 任务状态 | `任务完成`、`任务失败`、`任务中止` 状态大字，默认结束提示 3 秒 |
+| 设置面板 | `Ctrl+Shift+E` 呼出，支持键盘导航、Esc 关闭和实时预览 |
+| 动效降级 | `prefers-reduced-motion` 下停止循环动画与冲击缩放，保留静态提示 |
 
-背景装饰仅挂载到主内容区域，宠物、语音及透明辅助窗口不参与美化。客户端更新后如果无法识别主内容区域，增强层不会给整个窗口铺设背景。
+可在设置面板中切换两套增强配色：
 
-## 直接注入/持久化方案（开发中）
+| 配色 | 强调色 | 适合 |
+| --- | --- | --- |
+| Valley Yellow | `#fff500` | 纸灰底 + 墨色文字 + 信号黄 |
+| Wuling Cyan | `#14d0d0` | 纸灰底 + 墨色文字 + 武陵青 |
 
-直接修改 `app.asar`、替换 preload 或注册 MSIX 修改包仍在开发和兼容性验证阶段。当前版本不把它作为可用安装路径，也不会把它作为默认启动方式；日常使用请使用上面的增强层快捷方式。
+## 运行方式与边界
 
-相关 `direct:*` 命令和实现仅用于开发测试，请不要在生产客户端上运行 `npm run direct:install`。ChatGPT 更新后，内部 preload、ASAR 结构和 MSIX package graph 都可能变化；未经验证的直接注入可能导致客户端无法启动。待版本探针、回滚流程和真实客户端回归测试完成后，再另行发布可用说明。
-
-## 卸载与恢复
-
-```powershell
-npm run enhanced:uninstall
+```text
+ChatGPT Endfield 启动器
+          │
+          ├─ 保存经过 schema 校验的本地配置
+          └─ 启动增强宿主（127.0.0.1 随机端口）
+                         │
+                         └─ CDP 注入 CSS / JS → ChatGPT 渲染进程
 ```
 
-卸载只删除本项目创建的用户目录和快捷方式，不改动 ChatGPT 安装目录或 `~/.codex/config.toml`。如果增强层失效，直接使用 ChatGPT 原始快捷方式即可恢复原始界面。
+- 不修改 `app.asar`、MSIX 安装目录或 `~/.codex/config.toml`；不需要管理员权限。
+- 只监听 loopback 调试端口；不把对话正文、Cookie、localStorage 或鉴权信息写入日志和配置。
+- 背景装饰只挂载到主聊天区域，不覆盖宠物、语音、辅助窗口或正文交互。
+- 关闭增强宿主后，增强样式会随客户端渲染进程消失；这是增强层设计，不是持久化补丁。
+- 直接注入/持久化路线仍在开发和兼容性验证中，相关命令仅供开发测试，不建议在日常客户端上运行。
 
-## 交互预览
+## 常用命令
 
-打开 [preview/enhanced.html](preview/enhanced.html) 可在浏览器中体验等高线、水印、设置面板和“模拟任务完成”大字。
+| 命令 | 用途 |
+| --- | --- |
+| `npm run enhanced:doctor` | 检查 Node、ChatGPT 安装、运行状态和注入前置条件 |
+| `npm run enhanced:install` | 安装或升级增强层与快捷方式 |
+| `npm run enhanced:launch` | 直接启动增强版 ChatGPT |
+| `npm run enhanced:uninstall` | 删除本项目创建的增强层文件和快捷方式 |
+| `npm run build` | 确定性构建 `dist/enhanced-runtime.js` |
+| `npm run check` | 构建漂移、运行时、脚本和测试检查 |
+| `npm test` | 运行 Node 测试套件 |
+
+## 故障排查
+
+### 快捷方式只闪一下 PowerShell
+
+先确认 ChatGPT 已完全退出，再运行：
+
+```powershell
+npm run enhanced:doctor
+npm run enhanced:launch
+```
+
+如果客户端已经在运行，启动器不会自动结束它，而是安全退出并提示重新启动。具体错误查看 `%LOCALAPPDATA%\codex-theme-endfield\enhanced-host-error.log`。
+
+### 水印和等高线消失
+
+增强宿主必须和 ChatGPT 进程同时存在。关闭启动宿主或通过任务管理器结束它，注入的样式会消失；请重新使用 **ChatGPT Endfield** 快捷方式启动。
+
+### 更新 ChatGPT 后不兼容
+
+先运行 `npm run enhanced:doctor`。如果版本探针无法确认主内容区域，增强层会停止注入，不会修改原客户端。请把版本号与日志一并提交到 Issue。
 
 ## 开发与验证
 
@@ -71,18 +136,36 @@ npm run check
 npm audit --omit=dev
 ```
 
-`npm run build` 只生成 `dist/enhanced-runtime.js`；`npm run check` 会验证增强配置、事件逻辑、CDP fixture、运行时语法、安装脚本和生成文件漂移。真实兼容目标为 Windows MSIX `26.903.9818.0`（内部应用版本 `26.903.71938`）；未知版本可能自动降级或禁用任务状态大字。
+测试覆盖配置 schema、任务事件去重、状态映射、运行时构建、增强脚本、背景范围和 Windows 安装脚本。真实兼容目标随 ChatGPT Windows 版本更新，未知版本不保证任务状态大字可用。
 
-## 安全与兼容性
+## 项目结构
 
-当前发布模式只有增强层：通过 loopback-only Electron CDP 注入 CSS/JS，不修改 `app.asar`、MSIX 安装目录或全局配置，也不需要管理员权限。直接注入/持久化方案仍在开发中，尚未承诺跨版本兼容。增强层不会读取对话正文或鉴权数据；ChatGPT 更新后内部 DOM、事件或 CDP 行为可能变化，遇到不兼容时请先运行 `npm run enhanced:doctor`。
+```text
+runtime/       注入到 ChatGPT 的增强运行时
+src/           配置、归档和启动逻辑
+scripts/       Windows 安装、启动、检查与构建脚本
+preview/       独立浏览器预览
+docs/assets/   README 演示图等文档资源
+dist/          确定性生成的运行时产物
+test/          Node 与浏览器 fixture 测试
+```
 
-技术实现仍保留现有仓库、命令和 `OpenAI.Codex` 标识，以兼容 Windows 安装器与旧脚本；用户界面统一使用 ChatGPT 名称。
+## Markdown 排版约定
+
+仓库 README 使用几条简单但稳定的排版规则，方便在 GitHub 和本地编辑器中阅读：
+
+- 首屏只放一句定位、演示图和状态徽章，先让读者知道“是什么、能不能用”；
+- 功能用表格表达，命令用代码块表达，风险用 GitHub 的 `NOTE` / `IMPORTANT` callout 表达；
+- 安装、运行机制、故障排查和开发验证分开，避免把免责声明埋在安装步骤中；
+- 截图或 SVG 使用仓库内相对路径，避免外链失效；
+- 每个公开行为都写清楚边界：系统、版本、权限、数据访问和失败时的回退方式。
 
 ## English summary
 
-An unofficial Windows-only interactive enhancement layer for the ChatGPT desktop client, inspired by the Endfield paper-and-industrial visual language. The currently available method launches ChatGPT with a loopback-only Electron CDP host and injects the runtime without modifying the installed app. Direct preload/ASAR/MSIX injection is still under development and is not an available installation method yet. Neither mode reads conversation content or authentication data. Repository and Windows package identifiers retain their technical `Codex` names for compatibility.
+An unofficial Windows-only interactive enhancement layer for the ChatGPT desktop client, inspired by the paper-and-industrial visual language of Endfield. It injects CSS/JS through a loopback-only CDP host without modifying the installed MSIX package. Direct ASAR/preload/MSIX patching is still experimental and is not an available installation path. The project does not read conversation content or authentication data.
 
 ## 许可与署名
 
 视觉配色、交互方向和部分算法参考 [ymh0000123/dsh-theme-endfield](https://github.com/ymh0000123/dsh-theme-endfield)，并按上游 MIT License 保留署名。精确来源与许可信息见 [`NOTICE.md`](NOTICE.md) 和 [`LICENSE`](LICENSE)。
+
+本项目是非官方同人项目，与 OpenAI、Hypergryph、GRYPHLINE 没有隶属、赞助或授权关系；不使用官方游戏图片素材。
