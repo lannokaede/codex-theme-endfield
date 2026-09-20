@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
-<title id="title">ChatGPT Endfield — paper, ink, signal</title>
-<desc id="desc">Editorial vector illustration of the enhancement layer, not a client screenshot. Paper-gray chat interface, yellow accents, topographic lines and the repository's Endfield Industries emblem.</desc>
+<title id="title">ChatGPT Endfield — Valley Yellow</title>
+<desc id="desc">Editorial vector illustration of Valley Yellow, not a client screenshot. Paper-gray chat interface, topographic lines and the repository's Endfield Industries emblem.</desc>
 <defs>
  <clipPath id="frame"><rect x="72" y="270" width="1456" height="636" rx="5"/></clipPath>
  <clipPath id="chat"><rect x="334" y="314" width="1194" height="592"/></clipPath>
@@ -248,7 +248,7 @@
 <text x="66" y="168" font-size="106" font-weight="800" letter-spacing="-6">PAPER. INK.</text>
 <rect x="724" y="85" width="475" height="98" fill="#fff500"/>
 <text x="739" y="168" font-size="106" font-weight="800" letter-spacing="-6">SIGNAL.</text>
-<text x="76" y="217" font-size="18" letter-spacing="3">纸墨之间，保持专注。</text>
+<text x="76" y="217" font-size="18" letter-spacing="3">纸墨之间，保持专注。 / Valley Yellow</text>
 <text x="1528" y="216" class="mono muted" text-anchor="end">CHATGPT × ENDFIELD / UNOFFICIAL</text>
 <use href="#emblem" transform="translate(1384 78) scale(.23)" fill="#272c24"/>
 <rect x="80" y="280" width="1456" height="636" rx="5" fill="#d2d5ca"/>
@@ -300,7 +300,6 @@
 <rect x="72" y="270" width="1456" height="636" rx="5" fill="none" stroke="#bfc5b4"/>
 <g stroke="#a8af9b"><path d="M72 946v9"/><path d="M98 946v4"/><path d="M124 946v4"/><path d="M150 946v4"/><path d="M176 946v9"/><path d="M202 946v4"/><path d="M228 946v4"/><path d="M254 946v4"/><path d="M280 946v9"/><path d="M306 946v4"/><path d="M332 946v4"/><path d="M358 946v4"/><path d="M384 946v9"/><path d="M410 946v4"/><path d="M436 946v4"/><path d="M462 946v4"/><path d="M488 946v9"/><path d="M514 946v4"/><path d="M540 946v4"/><path d="M566 946v4"/><path d="M592 946v9"/><path d="M618 946v4"/><path d="M644 946v4"/><path d="M670 946v4"/><path d="M696 946v9"/><path d="M722 946v4"/><path d="M748 946v4"/><path d="M774 946v4"/><path d="M800 946v9"/><path d="M826 946v4"/><path d="M852 946v4"/><path d="M878 946v4"/><path d="M904 946v9"/><path d="M930 946v4"/><path d="M956 946v4"/><path d="M982 946v4"/><path d="M1008 946v9"/><path d="M1034 946v4"/><path d="M1060 946v4"/><path d="M1086 946v4"/><path d="M1112 946v9"/><path d="M1138 946v4"/><path d="M1164 946v4"/><path d="M1190 946v4"/><path d="M1216 946v9"/><path d="M1242 946v4"/><path d="M1268 946v4"/><path d="M1294 946v4"/><path d="M1320 946v9"/><path d="M1346 946v4"/><path d="M1372 946v4"/><path d="M1398 946v4"/><path d="M1424 946v9"/><path d="M1450 946v4"/><path d="M1476 946v4"/><path d="M1502 946v4"/><path d="M1528 946v9"/></g>
 <text x="72" y="979" class="mono muted">VECTOR STUDY / 界面示意，非客户端截图</text>
-<rect x="1072" y="965" width="18" height="12" fill="#fff500"/><text x="1101" y="976" class="mono">VALLEY YELLOW</text>
-<rect x="1280" y="965" width="18" height="12" fill="#14d0d0"/><text x="1309" y="976" class="mono">WULING CYAN</text>
+<rect x="1280" y="965" width="18" height="12" fill="#fff500"/><text x="1309" y="976" class="mono">VALLEY YELLOW</text>
 <rect x="1500" y="964" width="28" height="14" fill="url(#hatch)"/>
 </svg>

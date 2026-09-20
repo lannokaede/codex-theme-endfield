@@ -2,7 +2,15 @@
 
 <div align="center">
 
-![ChatGPT Endfield enhancement layer](docs/assets/enhanced-layer-demo.svg)
+<table>
+  <tr><th width="50%">Valley Yellow · 信号黄</th><th width="50%">Wuling Cyan · 武陵青</th></tr>
+  <tr>
+    <td><a href="docs/assets/enhanced-layer-demo.svg"><img src="docs/assets/valley-yellow-compact.svg" width="100%" alt="Valley Yellow 浅色界面示意：信号黄强调色、等高线与终末地水印"></a></td>
+    <td><a href="docs/assets/wuling-cyan-demo.svg"><img src="docs/assets/wuling-cyan-compact.svg" width="100%" alt="Wuling Cyan 浅色界面示意：武陵青强调色、等高线与终末地水印"></a></td>
+  </tr>
+</table>
+
+<sub>点击预览查看完整矢量大图 · 界面示意，非客户端截图</sub>
 
 **把纸墨工业感带进 ChatGPT Windows 客户端。**
 
@@ -28,7 +36,7 @@
 
 ## 安装后的界面
 
-上图是基于增强层视觉语言绘制的矢量界面示意，并非客户端实机截图。纸灰与墨色构成阅读层次，信号黄标记操作，等高线和 ENDFIELD INDUSTRIES 水印退入右侧留白。实际布局以安装后的客户端为准。
+上方并排展示 Valley Yellow（信号黄）与 Wuling Cyan（武陵青）的浅色矢量界面示意，并非客户端实机截图。两图使用相同布局：纸灰与墨色构成阅读层次，主题强调色标记操作，等高线和 ENDFIELD INDUSTRIES 水印退入右侧留白。点击任一预览可查看完整大图，窄屏下也可放大查看细节；实际布局以安装后的客户端为准。
 
 真实可交互预览：打开 [`preview/enhanced.html`](preview/enhanced.html)，可切换明暗、打开设置面板并模拟任务完成提示。
 
