@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Fixed shortcut startup on ChatGPT 26.924 by activating the registered Windows app identity before attaching to its loopback debugging endpoint.
+- Adapted the enhancement layer to the 26.924.2738.0 shell and composer tokens; background decorations follow the visible conversation area.
+- Added a visual theme launcher, a hidden desktop shortcut entry point and an integrity check for the installed launcher files.
 - Fixed composer surface and border alignment after the 26.915 client update; square and rounded modes now use consistent corners.
 - Detached the enhancement host from the launch terminal, with startup confirmation, error logs and automatic exit when ChatGPT quits.
 - Added a transparent Endfield SVG icon, a 1024px PNG and a multi-resolution ICO used by installed shortcuts. Regenerate with `node scripts/build-icon.mjs` (requires Chrome).

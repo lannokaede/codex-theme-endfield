@@ -120,6 +120,50 @@ test('runtime renders its interactive surfaces and responds to turn completion e
       }
     }
 
+    // 26.924 separates the conversation focus area from the shell/right panel.
+    await session.send('Runtime.evaluate', { expression: `(() => {
+      const main = document.querySelector('main');
+      main.dataset.appShellMainSurface = 'default';
+      main.insertAdjacentHTML('beforeend', '<div data-app-shell-focus-area="main" data-app-shell-titlebar-slot="main"></div><div id="conversation-surface" data-app-shell-focus-area="main" style="height:400px"></div><aside data-app-shell-focus-area="right-panel">Review</aside>');
+      const body = document.getElementById('home-body');
+      body.style.setProperty('--composer-surface-border-radius', '999px');
+      globalThis.__codexEndfieldRuntime.refresh(${JSON.stringify(config)});
+    })()` });
+    const modern = await session.send('Runtime.evaluate', { expression: `({
+      parent: document.querySelector('#codex-endfield-watermark').parentElement.id,
+      shellRadius: getComputedStyle(document.querySelector('main')).borderTopLeftRadius,
+      surfaceRadius: getComputedStyle(document.getElementById('home-body')).getPropertyValue('--composer-surface-border-radius').trim(),
+      surfaceColor: getComputedStyle(document.documentElement).getPropertyValue('--color-surface').trim(),
+    })`, returnByValue: true });
+    assert.deepEqual(modern.result.value, { parent: 'conversation-surface', shellRadius: '0px', surfaceRadius: '0px', surfaceColor: '#e8e8e2' });
+    for (const palette of ['valley-yellow', 'wuling-cyan']) {
+      for (const mode of ['light', 'dark']) {
+        for (const width of [520, 1280, 2560]) {
+          await session.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
+          const themed = await session.send('Runtime.evaluate', { expression: `(() => {
+            document.documentElement.dataset.theme = '${mode}';
+            globalThis.__codexEndfieldRuntime.refresh(${JSON.stringify({ ...config, palette, loader: { mode: 'off' } })});
+            return { background: getComputedStyle(document.querySelector('main')).backgroundColor,
+              accent: getComputedStyle(document.documentElement).getPropertyValue('--codex-base-accent').trim(),
+              overflow: document.documentElement.scrollWidth > innerWidth };
+          })()`, returnByValue: true });
+          assert.deepEqual(themed.result.value, { background: mode === 'dark' ? 'rgb(16, 17, 16)' : 'rgb(232, 232, 226)',
+            accent: palette === 'valley-yellow' ? '#fff500' : '#14d0d0', overflow: false });
+        }
+      }
+    }
+    await session.send('Runtime.evaluate', { expression: `(() => {
+      document.getElementById('conversation-surface').hidden = true;
+      document.querySelector('main').insertAdjacentHTML('beforeend', '<div id="next-conversation" data-app-shell-focus-area="main" style="height:400px">New tab</div>');
+    })()` });
+    // Flush the mutation observer, verifying tab switches reparent decorations.
+    const switched = await session.send('Runtime.evaluate', { expression: `document.querySelector('#codex-endfield-watermark').parentElement.id`, returnByValue: true });
+    assert.equal(switched.result.value, 'next-conversation');
+    await session.send('Runtime.evaluate', { expression: `globalThis.__codexEndfieldRuntime.refresh({enabled:false})` });
+    const disabled = await session.send('Runtime.evaluate', { expression: `document.documentElement.style.getPropertyValue('--color-surface')`, returnByValue: true });
+    assert.equal(disabled.result.value, '');
+    await session.send('Runtime.evaluate', { expression: `globalThis.__codexEndfieldRuntime.refresh(${JSON.stringify(config)})` });
+
     const bounds = await session.send('Runtime.evaluate', { expression: `({
       contained: document.querySelector('main').contains(document.querySelector('#codex-endfield-watermark')),
       tabHidden: getComputedStyle(document.querySelector('#codex-endfield-settings').shadowRoot.querySelector('#tab')).display === 'none',

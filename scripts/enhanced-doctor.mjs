@@ -53,9 +53,17 @@ const installDir = path.join(process.env.LOCALAPPDATA ?? '', 'codex-theme-endfie
 if (installDir && fs.existsSync(installDir)) {
   const requiredInstallFiles = [
     '.owner',
+    'theme-panel.vbs',
+    'theme-panel.ps1',
+    path.join('scripts', 'theme-panel.mjs'),
+    path.join('src', 'theme-panel-server.mjs'),
+    path.join('panel', 'index.html'),
+    path.join('panel', 'panel.js'),
+    path.join('panel', 'panel.css'),
     'enhanced-launch.ps1',
     'enhanced-runtime.js',
     path.join('scripts', 'enhanced-host.mjs'),
+    path.join('scripts', 'package-activate.ps1'),
     path.join('src', 'enhanced-cdp.mjs'),
   ];
   const missingInstallFiles = requiredInstallFiles.filter((relative) => !fs.existsSync(path.join(installDir, relative)));

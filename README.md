@@ -47,6 +47,7 @@
 - Windows 10/11
 - Node.js 20 或更高版本
 - 当前用户已安装 ChatGPT 桌面客户端
+- Edge 或 Chrome（用于可视化主题启动台）
 
 ### 安装增强层
 
@@ -58,13 +59,22 @@ npm run enhanced:install
 
 安装器只写入 `%LOCALAPPDATA%\codex-theme-endfield`，并创建 **ChatGPT Endfield** 快捷方式。已有配置会保留；由本项目创建的旧 **Codex Endfield** 快捷方式会在目标确认无误后安全迁移。
 
-首次使用前，请从系统托盘完全退出 ChatGPT，再从快捷方式启动。也可以直接使用命令行启动：
+新版 ChatGPT 使用 Windows 应用包身份启动；请更新并重装增强层后再使用快捷方式。旧启动器直接运行 `ChatGPT.exe`，在 `26.924` 上可能使客户端启动阶段失败。
+
+首次使用前，请从系统托盘完全退出 ChatGPT，再从快捷方式启动。启动台可以选择配色、圆角、水印和动效：
+
+- **保存并启动 ChatGPT**：保存设置并启动增强客户端；
+- **仅保存**：只保存设置，不启动客户端；
+- **下次直接启动**：以后跳过启动台；
+- **ChatGPT Endfield 主题设置**：始终重新打开设置面板。
+
+也可以直接使用命令行启动：
 
 ```powershell
 npm run enhanced:launch
 ```
 
-启动器确认注入后，增强宿主会隐藏运行；可以关闭启动时的 PowerShell 窗口。ChatGPT 完全退出后，增强宿主也会自动结束。日志位于 `%LOCALAPPDATA%\codex-theme-endfield\enhanced-host-error.log`。
+桌面和开始菜单快捷方式使用无控制台入口，不会留下 PowerShell 终端。启动成功后，启动台与面板服务自动退出，增强宿主继续隐藏运行；命令行启动时可以自行关闭终端。ChatGPT 完全退出后，增强宿主也会自动结束。日志位于 `%LOCALAPPDATA%\codex-theme-endfield\enhanced-host-error.log`。
 
 ## 视觉与交互
 
@@ -88,7 +98,7 @@ npm run enhanced:launch
 ## 运行方式与边界
 
 ```text
-ChatGPT Endfield 启动器
+ChatGPT Endfield 启动台
           │
           ├─ 保存经过 schema 校验的本地配置
           └─ 启动增强宿主（127.0.0.1 随机端口）
@@ -132,6 +142,8 @@ npm run enhanced:launch
 增强宿主必须和 ChatGPT 进程同时存在。关闭启动宿主或通过任务管理器结束它，注入的样式会消失；请重新使用 **ChatGPT Endfield** 快捷方式启动。
 
 ### 更新 ChatGPT 后不兼容
+
+已针对 Windows `26.924.2738.0` 更新主内容区颜色、输入框表层圆角及会话背景挂载位置。两套配色的明暗模式、窗口宽度和会话切换已通过隔离 Chromium 回归测试；这不代表所有客户端页面均已实机验证。更新源码后重新运行 `npm run enhanced:install`，再完全退出客户端并从「ChatGPT Endfield」启动即可加载新版增强层，原设置会保留。
 
 先运行 `npm run enhanced:doctor`。如果版本探针无法确认主内容区域，增强层会停止注入，不会修改原客户端。请把版本号与日志一并提交到 Issue。
 

@@ -6,8 +6,13 @@
 <main><div class="toolbar"><span>endfield-workspace <small>/ main</small></span><div><button id="toggle-dark">明暗</button><button id="simulate">模拟任务完成</button></div></div>
 <section class="conversation"><div class="user-message">帮我整理这套界面的视觉规范，让内容保持清晰。</div><article><p class="label">CHATGPT</p><h1>让内容成为界面的中心。</h1><p>使用纸灰底色和墨色文字建立阅读层次。信号黄用于选中状态与主要操作，工程图形只留在边缘和留白里。</p><h2>本次调整</h2><ul><li>侧栏与会话内容保持清晰分区</li><li>输入框使用直角、细线和稳定的焦点反馈</li><li>背景徽记不覆盖正文，不进入辅助窗口</li></ul><pre><code>surface  = paper<br>text     = ink<br>accent   = signal<br>geometry = precise</code></pre><p class="done">✓ 视觉规范已整理</p></article></section>
 <div class="composer"><form onsubmit="event.preventDefault()"><textarea aria-label="消息" placeholder="继续描述你想完成的工作…"></textarea><div class="composer-tools"><span>＋ &nbsp; 本地 · main</span><button type="submit" aria-label="发送">↑</button></div></form><small>ChatGPT 客户端美化预览 · Ctrl+Shift+E 外观设置</small></div></main></div>
-<script>globalThis.__codexEndfieldInitialConfig={loader:{mode:'off'}};</script><script src="../dist/enhanced-runtime.js"></script>
+<script>globalThis.__codexEndfieldPreview=true;globalThis.__codexEndfieldInitialConfig={loader:{mode:'off'}};</script><script src="../dist/enhanced-runtime.js"></script>
 <script>
+window.addEventListener('message', event => {
+  if (event.source !== window.parent || event.origin !== location.origin || event.data?.type !== 'endfield-preview') return;
+  document.documentElement.dataset.theme = event.data.dark ? 'dark' : 'light';
+  globalThis.__codexEndfieldRuntime?.refresh({ ...event.data.config, loader: { mode: 'off' } });
+});
 document.querySelector('#toggle-dark').onclick=()=>{document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';};
 document.querySelector('#settings').onclick=()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'e',ctrlKey:true,shiftKey:true}));
 document.querySelector('#simulate').onclick=()=>{const id=String(Date.now());window.postMessage({method:'turn/started',params:{threadId:'preview',turn:{id,status:'inProgress'}}},'*');setTimeout(()=>window.postMessage({method:'turn/completed',params:{threadId:'preview',turn:{id,status:'completed'}}},'*'),100);};

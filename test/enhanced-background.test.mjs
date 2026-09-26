@@ -33,6 +33,13 @@ test('Windows launcher exits while host survives, reconnects, then exits with cl
       await fs.writeFile(path.join(directory, 'enhanced-runtime.js'), 'globalThis.fixture = true;');
       await fs.writeFile(path.join(directory, 'app', 'ChatGPT.exe'), 'fixture placeholder');
       await fs.copyFile(path.join(root, 'scripts/enhanced-launch.ps1'), path.join(directory, 'enhanced-launch.ps1'));
+      await fs.writeFile(path.join(directory, 'scripts/package-activate.ps1'), `
+        function Start-EndfieldPackage($AppUserModelId, $Arguments) {
+          if ($AppUserModelId -ne 'fixture.family!App') { throw 'Incorrect package identity' }
+          if ($Arguments -notmatch '--remote-debugging-port=([0-9]+)') { throw 'Missing CDP port' }
+          Microsoft.PowerShell.Management\\Start-Process -FilePath ${quote(process.execPath)} -ArgumentList @('${'"'}${path.join(directory, 'client.mjs')}${'"'}', $Matches[1]) -WindowStyle Hidden -PassThru
+        }
+      `);
       await fs.writeFile(path.join(directory, 'scripts/enhanced-host.mjs'),
         `import fs from 'node:fs'; fs.writeFileSync(${JSON.stringify(path.join(directory, 'host.pid'))}, String(process.pid)); await import(${JSON.stringify(pathToFileURL(path.join(root, 'scripts/enhanced-host.mjs')).href)});`);
       // A fake client exposes CDP; no real ChatGPT process is opened or closed.
@@ -57,14 +64,13 @@ test('Windows launcher exits while host survives, reconnects, then exits with cl
       `);
       await fs.writeFile(path.join(directory, 'run.ps1'), `
         function Get-Process { return @() }
-        function Get-AppxPackage { [pscustomobject]@{Version='1.0'; InstallLocation=${quote(directory)}} }
-        function Start-Process {
-          param($FilePath,$ArgumentList,$WindowStyle,$WorkingDirectory,$RedirectStandardOutput,$RedirectStandardError,[switch]$PassThru)
-          if ($FilePath -like '*ChatGPT.exe') {
-            $fixturePort = ($ArgumentList | Where-Object { $_ -like '--remote-debugging-port=*' }) -replace '^.*=', ''
-            return Microsoft.PowerShell.Management\\Start-Process -FilePath ${quote(process.execPath)} -ArgumentList @('${'"'}${path.join(directory, 'client.mjs')}${'"'}', $fixturePort) -WindowStyle Hidden -PassThru
-          }
-          Microsoft.PowerShell.Management\\Start-Process @PSBoundParameters
+        function Get-AppxPackage { [pscustomobject]@{Version='1.0'; InstallLocation=${quote(directory)}; PackageFamilyName='fixture.family'} }
+        function Get-Command {
+          param($Name,$CommandType,$ErrorAction)
+          if ($Name -eq 'node.exe') {
+            [pscustomobject]@{Source=${quote(process.execPath)}}
+            [pscustomobject]@{Source='C:\\missing-secondary-node\\node.exe'}
+          } else { Microsoft.PowerShell.Core\\Get-Command @PSBoundParameters }
         }
         & ${quote(path.join(directory, 'enhanced-launch.ps1'))}
         exit $LASTEXITCODE

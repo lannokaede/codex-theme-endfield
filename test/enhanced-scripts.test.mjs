@@ -23,10 +23,15 @@ test('PowerShell entry points keep install ownership checks and repo delegation'
   assert.match(launch, /ChatGPT is already running/);
   assert.match(launch, /param\(\[switch\]\$Shortcut\)/);
   assert.match(launch, /MessageBox/);
-  assert.match(install, /-WindowStyle Hidden/);
-  assert.match(install, /-Shortcut/);
+  const shortcutWrapper = await fs.readFile(new URL('../scripts/theme-panel.vbs', import.meta.url), 'utf8');
+  assert.match(shortcutWrapper, /shell\.Run\(command, 0, True\)/);
+  assert.match(shortcutWrapper, /-WindowStyle Hidden/);
   assert.match(install, /\$relative -eq 'scripts\\enhanced-host\.mjs'/);
   assert.match(launch, /scripts\\enhanced-host\.mjs/);
+  assert.match(launch, /Start-EndfieldPackage/);
+  assert.doesNotMatch(launch, /Start-Process\s+-FilePath\s+\$codexExe/);
+  assert.match(install, /scripts\\package-activate\.ps1/);
+  assert.match(doctor, /package-activate\.ps1/);
   assert.match(uninstall, /Codex Endfield\.lnk/);
   assert.match(uninstall, /ChatGPT Endfield\.lnk/);
   assert.match(uninstall, /GetFolderPath\('Desktop'\)/);

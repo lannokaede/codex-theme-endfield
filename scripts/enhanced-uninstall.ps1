@@ -23,16 +23,22 @@ $shortcutRoot = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
 $shell = New-Object -ComObject WScript.Shell
 $powershellPath = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
 $launchPath = [IO.Path]::GetFullPath((Join-Path $installRoot 'enhanced-launch.ps1'))
+$panelPath = [IO.Path]::GetFullPath((Join-Path $installRoot 'theme-panel.ps1'))
+$silentPath = [IO.Path]::GetFullPath((Join-Path $installRoot 'theme-panel.vbs'))
+$wscriptPath = Join-Path $env:SystemRoot 'System32\wscript.exe'
 function Remove-OwnedShortcut($shortcutPath) {
   if (-not (Test-Path -LiteralPath $shortcutPath)) { return }
   try {
     $candidate = $shell.CreateShortcut($shortcutPath)
-    $owned = [IO.Path]::GetFullPath($candidate.TargetPath) -eq [IO.Path]::GetFullPath($powershellPath) -and [string]$candidate.Arguments -like "*$launchPath*"
+    $owned = [IO.Path]::GetFullPath($candidate.TargetPath) -eq [IO.Path]::GetFullPath($powershellPath) -and ([string]$candidate.Arguments -like "*$launchPath*" -or [string]$candidate.Arguments -like "*$panelPath*")
+    $owned = $owned -or ([IO.Path]::GetFullPath($candidate.TargetPath) -eq [IO.Path]::GetFullPath($wscriptPath) -and ([string]$candidate.Arguments -eq "`"$silentPath`"" -or [string]$candidate.Arguments -eq "`"$silentPath`" -Settings"))
     if ($owned) { Remove-Item -LiteralPath $shortcutPath -Force }
   } catch { }
 }
 Remove-OwnedShortcut (Join-Path $shortcutRoot 'ChatGPT Endfield.lnk')
 Remove-OwnedShortcut (Join-Path $shortcutRoot 'Codex Endfield.lnk')
+$settingsName = 'ChatGPT Endfield ' + [char]0x4e3b + [char]0x9898 + [char]0x8bbe + [char]0x7f6e + '.lnk'
+Remove-OwnedShortcut (Join-Path $shortcutRoot $settingsName)
 $desktopRoot = [Environment]::GetFolderPath('Desktop')
 Remove-OwnedShortcut (Join-Path $desktopRoot 'ChatGPT Endfield.lnk')
 Remove-OwnedShortcut (Join-Path $desktopRoot 'Codex Endfield.lnk')

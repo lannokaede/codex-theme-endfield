@@ -65,7 +65,8 @@ $listener.Start()
 $port = $listener.LocalEndpoint.Port
 $listener.Stop()
 
-$nodeExe = (Get-Command node.exe -CommandType Application -ErrorAction Stop).Source
+$nodeExe = (Get-Command node.exe -CommandType Application -ErrorAction Stop |
+  Select-Object -First 1).Source
 $hostScript = Join-Path $installRoot 'scripts\enhanced-host.mjs'
 if (-not (Test-Path -LiteralPath $hostScript)) { throw 'Enhanced host is missing. Reinstall the enhancement layer.' }
 $outputLog = Join-Path $installRoot 'enhanced-host.log'
@@ -76,14 +77,13 @@ foreach ($logPath in @($outputLog, $errorLog)) {
   }
 }
 
-$codex = Start-Process -FilePath $codexExe -ArgumentList @(
-  "--remote-debugging-address=127.0.0.1",
-  "--remote-debugging-port=$port",
-  '--remote-allow-origins=http://127.0.0.1'
-) -PassThru
+$activationScript = Join-Path $PSScriptRoot 'scripts\package-activate.ps1'
+if (-not (Test-Path -LiteralPath $activationScript)) { throw 'Package activation helper is missing. Reinstall the enhancement layer.' }
+. $activationScript
+$appUserModelId = "$($package.PackageFamilyName)!App"
+$codex = Start-EndfieldPackage $appUserModelId "--remote-debugging-address=127.0.0.1 --remote-debugging-port=$port --remote-allow-origins=http://127.0.0.1"
 
-# Start-Process on Windows creates an independent process. Do not use -Wait or
-# -NoNewWindow: closing the invoking console must not terminate the host.
+# The host runs independently so closing the launcher does not end the theme.
 $enhancementHost = Start-Process -FilePath $nodeExe -ArgumentList @(
   "`"$hostScript`"", "--port=$port", "--pid=$($codex.Id)", "`"--install-dir=$installRoot`""
 ) -WindowStyle Hidden -WorkingDirectory $installRoot -RedirectStandardOutput $outputLog -RedirectStandardError $errorLog -PassThru

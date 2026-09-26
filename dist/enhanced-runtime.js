@@ -2,7 +2,7 @@
   'use strict';
 
   // Auxiliary Electron windows (pet, voice, overlays) must retain transparency.
-  if (window.top !== window || /(?:pet|companion|overlay|voice|mini)[-_/]?/i.test(location.pathname + location.search)) return;
+  if ((window.top !== window && globalThis.__codexEndfieldPreview !== true) || /(?:pet|companion|overlay|voice|mini)[-_/]?/i.test(location.pathname + location.search)) return;
 
   if (globalThis.__codexEndfieldRuntime) {
     globalThis.__codexEndfieldRuntime.refresh?.(globalThis.__codexEndfieldInitialConfig);
@@ -110,15 +110,17 @@
 
   function clearProperties() {
     for (const name of [
+      '--color-surface', '--color-surface-secondary', '--color-surface-elevated', '--color-surface-elevated-secondary',
       '--codex-base-accent', '--color-background-primary', '--color-background-surface', '--color-background-surface-under',
       '--color-background-secondary-soft', '--color-background-accent', '--color-background-accent-hover',
       '--color-background-text-selection', '--color-text-foreground', '--color-text-foreground-secondary',
       '--color-border', '--color-border-subtle', '--color-border-focus', '--color-icon-accent', '--color-codex-editor-cursor',
-      '--color-codex-diff-added', '--color-codex-diff-deleted', '--color-editor-added', '--color-editor-deleted',
+      '--color-codex-diff-added', '--color-codex-diff-deleted', '--color-editor-added', '--color-editor-deleted', '--codex-corner-radius-scale',
     ]) document.documentElement.style.removeProperty(name);
   }
 
   function applyTokens() {
+    if (state.style) state.style.disabled = !state.config.enabled;
     state.dark = detectDark();
     document.documentElement.dataset.codexEndfield = state.config.enabled ? state.config.palette : 'off';
     document.documentElement.dataset.codexEndfieldMode = state.dark ? 'dark' : 'light';
@@ -129,6 +131,11 @@
       return;
     }
     const colors = palette();
+    // 26.924 shell/composer tokens; retain legacy tokens for older clients.
+    setProperty('--color-surface', colors.background);
+    setProperty('--color-surface-secondary', state.dark ? '#171a17' : '#f0f0eb');
+    setProperty('--color-surface-elevated', state.dark ? '#181a18' : '#f2f2ec');
+    setProperty('--color-surface-elevated-secondary', state.dark ? '#181a18' : '#f2f2ec');
     setProperty('--codex-base-accent', colors.accent);
     setProperty('--color-background-primary', colors.background);
     setProperty('--color-background-surface', state.dark ? '#181a18' : '#f2f2ec');
@@ -171,6 +178,10 @@
          around that surface, leaving the utility bar and popovers unclipped. */
       html[data-codex-endfield] { --endfield-composer-radius: 0px; }
       html[data-codex-endfield-corner="rounded"] { --endfield-composer-radius: 8px; }
+      html[data-codex-endfield] [data-app-shell-main-surface="default"] {
+        background-color: var(--color-background-primary) !important;
+        border-radius: var(--endfield-composer-radius) !important;
+      }
       html[data-codex-endfield] :is([data-composer-radius-variant],[class*="_ComposerLayoutRoot_"]):has([contenteditable=true][role=textbox]) {
         --composer-border-radius: var(--endfield-composer-radius) !important;
         --composer-body-border-radius: var(--endfield-composer-radius) !important;
@@ -182,7 +193,7 @@
         form:has([contenteditable=true]):not(:has([data-composer-radius-variant],[class*="_ComposerLayoutRoot_"])),
         :is([data-composer-radius-variant],[class*="_ComposerLayoutRoot_"]):not([data-composer-utility-bar-variant="home"]):has([contenteditable=true][role=textbox]),
         [data-composer-utility-bar-variant="home"] [class*="_ComposerLayoutBody_"]:has([contenteditable=true][role=textbox])
-      ) { background: var(--color-background-surface) !important; border: 1px solid var(--color-border) !important; border-top: 2px solid var(--color-text-foreground) !important; border-radius: var(--endfield-composer-radius) !important; box-shadow: none !important; }
+      ) { --composer-surface-border-radius: var(--endfield-composer-radius) !important; background: var(--color-background-surface) !important; border: 1px solid var(--color-border) !important; border-top: 2px solid var(--color-text-foreground) !important; border-radius: var(--endfield-composer-radius) !important; box-shadow: none !important; }
       html[data-codex-endfield] aside { background: var(--color-background-primary); border-right: 1px solid var(--color-border-subtle); }
       html[data-codex-endfield] [aria-current=page], html[data-codex-endfield] [aria-selected=true] { box-shadow: inset 3px 0 var(--codex-base-accent); background: var(--color-background-secondary-soft); }
       html[data-codex-endfield] button[type=submit] { background: var(--codex-base-accent) !important; color: #101110 !important; }
@@ -792,9 +803,18 @@
     requestAnimationFrame(tick);
   }
 
+  function findSurface() {
+    // Exclude the new titlebar slot and hidden/inert tabs. Never mount on review.
+    return [...document.querySelectorAll('[data-app-shell-focus-area="main"]')]
+      .find(element => !element.hasAttribute('data-app-shell-titlebar-slot') &&
+        !element.closest('[inert], [hidden], [aria-hidden="true"]') && element.getClientRects().length > 0)
+      ?? document.querySelector('main, [role="main"]');
+  }
+
   function refresh(nextConfig) {
-    const surface = document.querySelector('main, [role="main"]');
+    const surface = findSurface();
     if (!surface) return;
+    if (state.surface !== surface) state.surface?.removeAttribute('data-endfield-surface');
     state.surface = surface;
     surface.setAttribute('data-endfield-surface', '');
     state.config = normalize(nextConfig ?? state.config);
@@ -828,8 +848,9 @@
   }
   const start = () => refresh(state.config);
   const mountObserver = new MutationObserver(() => {
-    if (!state.surface?.isConnected) start();
+    if (findSurface() !== state.surface) start();
   });
-  mountObserver.observe(document, { childList: true, subtree: true });
+  mountObserver.observe(document, { childList: true, subtree: true, attributes: true,
+    attributeFilter: ['hidden', 'inert', 'aria-hidden', 'data-app-shell-focus-area'] });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true }); else start();
 })();

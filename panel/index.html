@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Endfield · 主题启动台</title><link rel="stylesheet" href="/panel.css"></head>
+<body><header><div><small>ENDFIELD INDUSTRIES / PERSONAL TERMINAL</small><h1>你的界面，你的节奏。</h1><p>调整主题，预览效果，然后进入 ChatGPT。</p></div><span class="serial">EF—02<br>APPEARANCE CONTROL</span></header>
+<div class="layout"><form id="settings"><fieldset disabled id="fields"><legend>01 / 外观与动效</legend>
+<label>信号配色<select id="palette"><option value="valley-yellow">Valley Yellow · 信号黄</option><option value="wuling-cyan">Wuling Cyan · 武陵青</option></select></label>
+<label>边角<select id="corner"><option value="square">工业直角</option><option value="rounded">柔和小圆角</option></select></label>
+<label class="switch"><span>启用主题</span><input id="enabled" type="checkbox"></label>
+<label class="switch"><span>控件交互反馈</span><input id="interactions" type="checkbox"></label>
+<label class="switch"><span>等高线背景</span><input id="contour" type="checkbox"></label>
+<label class="switch"><span>等高线流动</span><input id="animated" type="checkbox"></label>
+<label class="switch"><span>ENDFIELD 水印</span><input id="watermark" type="checkbox"></label>
+<label>启动画面<select id="loader"><option value="first-launch">首次启动</option><option value="always">每次启动</option><option value="off">关闭</option></select></label>
+<label class="switch"><span>任务结束大字</span><input id="complete" type="checkbox"></label>
+<label class="switch"><span>下次直接启动，跳过此面板</span><input id="skip" type="checkbox"></label>
+<p class="hint">随时通过开始菜单的「ChatGPT Endfield 主题设置」重新打开。客户端内可按 Ctrl + Shift + E 调整。</p>
+</fieldset></form><section class="preview"><div class="preview-bar"><span>02 / 实时预览</span><button id="mode" type="button">切换深色预览</button></div><iframe id="preview" title="ChatGPT 主题实时预览" src="/preview/enhanced.html"></iframe><p class="hint">示意预览 · 明暗跟随客户端设置；任务提示可在预览中模拟。系统减少动态效果的偏好会被保留。</p></section></div>
+<footer><p id="status" role="status" aria-live="polite">正在读取现有设置…</p><div><button id="save" disabled>仅保存</button><button id="launch" class="primary" disabled>保存并启动 ChatGPT ↗</button></div></footer><script type="module" src="/panel.js"></script></body></html>
