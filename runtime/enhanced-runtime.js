@@ -804,10 +804,11 @@
   }
 
   function findSurface() {
-    // Exclude the new titlebar slot and hidden/inert tabs. Never mount on review.
-    return [...document.querySelectorAll('[data-app-shell-focus-area="main"]')]
-      .find(element => !element.hasAttribute('data-app-shell-titlebar-slot') &&
-        !element.closest('[inert], [hidden], [aria-hidden="true"]') && element.getClientRects().length > 0)
+    // 26.1120 also marks toolbar groups and layout buttons as main focus areas.
+    const excluded = '[inert], [hidden], [aria-hidden="true"], [data-app-shell-titlebar-slot], [data-app-shell-titlebar], [role="toolbar"], button, [data-app-shell-workspace-layout-toggle]';
+    const visible = element => !element.closest(excluded) && element.getClientRects().length > 0;
+    return [...document.querySelectorAll('[data-app-shell-main-surface="default"] div[id][data-app-shell-focus-area="main"]')].find(visible)
+      ?? [...document.querySelectorAll('[data-app-shell-focus-area="main"]')].find(visible)
       ?? document.querySelector('main, [role="main"]');
   }
 

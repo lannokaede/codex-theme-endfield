@@ -1,6 +1,6 @@
 {
   "name": "codex-theme-endfield",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "Endfield-inspired interactive enhancement layer for the ChatGPT desktop client, with an experimental direct preload patch mode.",
   "type": "module",

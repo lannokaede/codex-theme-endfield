@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.1.1
+
+- Updated conversation background placement for Windows client 26.1120.6357.0, where toolbar groups also advertise the main focus area.
+
+## Earlier updates
 
 - Fixed shortcut startup on ChatGPT 26.924 by activating the registered Windows app identity before attaching to its loopback debugging endpoint.
 - Adapted the enhancement layer to the 26.924.2738.0 shell and composer tokens; background decorations follow the visible conversation area.

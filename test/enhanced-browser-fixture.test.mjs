@@ -124,6 +124,7 @@ test('runtime renders its interactive surfaces and responds to turn completion e
     await session.send('Runtime.evaluate', { expression: `(() => {
       const main = document.querySelector('main');
       main.dataset.appShellMainSurface = 'default';
+      main.insertAdjacentHTML('afterbegin', '<div data-app-shell-focus-area="main"><button>Tabs</button></div><div role="toolbar" data-app-shell-focus-area="main">Tools</div>');
       main.insertAdjacentHTML('beforeend', '<div data-app-shell-focus-area="main" data-app-shell-titlebar-slot="main"></div><div id="conversation-surface" data-app-shell-focus-area="main" style="height:400px"></div><aside data-app-shell-focus-area="right-panel">Review</aside>');
       const body = document.getElementById('home-body');
       body.style.setProperty('--composer-surface-border-radius', '999px');
